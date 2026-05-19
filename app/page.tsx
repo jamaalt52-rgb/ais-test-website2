@@ -51,6 +51,37 @@ export default function Home() {
   const [propertySize, setPropertySize] = useState("1 Bedroom");
   const [estimatedQuote, setEstimatedQuote] = useState(350);
 
+  // Booking Form State
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    date: "",
+    details: "",
+  });
+  const [formStatus, setFormStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+
+  const handleFormChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormStatus("loading");
+    try {
+      const res = await fetch("/api/quote", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...formData, serviceType, propertySize, estimatedQuote }),
+      });
+      if (!res.ok) throw new Error("Request failed");
+      setFormStatus("success");
+      setFormData({ name: "", phone: "", email: "", date: "", details: "" });
+    } catch {
+      setFormStatus("error");
+    }
+  };
+
   useEffect(() => {
     // Basic calculator logic
     let base = 250; // base price
@@ -114,7 +145,7 @@ export default function Home() {
               Process
             </a>
             <a
-              href="#pricing"
+              href="#book"
               className="hover:text-[var(--color-tandia-red)] transition-colors"
             >
               Pricing
@@ -221,9 +252,9 @@ export default function Home() {
                   variants={STAGGER_CHILD_VARIANTS}
                   className="text-lg text-gray-600 mb-8 max-w-lg leading-relaxed"
                 >
-                  The modern standard for residential and commercial
-                  relocations. Experience a seamless transition with our
-                  white-glove moving and deep cleaning professionals.
+                  New York City&apos;s modern standard for residential and
+                  commercial relocations. Experience a seamless transition with
+                  our white-glove moving and deep cleaning professionals.
                 </motion.p>
 
                 <motion.div
@@ -287,7 +318,7 @@ export default function Home() {
                       Same-Day Service
                     </h4>
                     <p className="text-xs text-gray-500">
-                      Available in select areas
+                      Available across NYC
                     </p>
                   </div>
                 </motion.div>
@@ -658,109 +689,156 @@ export default function Home() {
                     </div>
                   </div>
 
-                  <form
-                    className="space-y-5"
-                    onSubmit={(e) => e.preventDefault()}
-                  >
-                    <div className="grid sm:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-                          Service Needed
-                        </label>
-                        <select
-                          value={serviceType}
-                          onChange={(e) => setServiceType(e.target.value)}
-                          className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all text-gray-700"
-                        >
-                          <option>Moving Only</option>
-                          <option>Cleaning Only</option>
-                          <option>Moving + Cleaning Bundle</option>
-                          <option>Packing Services</option>
-                        </select>
+                  {formStatus === "success" ? (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="flex flex-col items-center justify-center text-center py-16 gap-4"
+                    >
+                      <div className="bg-green-100 text-green-600 rounded-full p-4">
+                        <CheckCircle2 className="w-10 h-10" />
                       </div>
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-                          Property Size
-                        </label>
-                        <select
-                          value={propertySize}
-                          onChange={(e) => setPropertySize(e.target.value)}
-                          className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all text-gray-700"
-                        >
-                          <option>Studio</option>
-                          <option>1 Bedroom</option>
-                          <option>2 Bedrooms</option>
-                          <option>3 Bedrooms</option>
-                          <option>4+ Bedrooms</option>
-                          <option>Office / Commercial</option>
-                        </select>
+                      <h4 className="text-2xl font-display font-bold">Quote Request Sent!</h4>
+                      <p className="text-gray-500 max-w-xs">
+                        We&apos;ve received your request and will get back to you with a firm quote within 15 minutes.
+                      </p>
+                      <button
+                        onClick={() => setFormStatus("idle")}
+                        className="mt-4 text-sm font-bold text-[var(--color-tandia-red)] hover:underline"
+                      >
+                        Submit another request
+                      </button>
+                    </motion.div>
+                  ) : (
+                    <form className="space-y-5" onSubmit={handleSubmit}>
+                      <div className="grid sm:grid-cols-2 gap-5">
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
+                            Service Needed
+                          </label>
+                          <select
+                            value={serviceType}
+                            onChange={(e) => setServiceType(e.target.value)}
+                            className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all text-gray-700"
+                          >
+                            <option>Moving Only</option>
+                            <option>Cleaning Only</option>
+                            <option>Moving + Cleaning Bundle</option>
+                            <option>Packing Services</option>
+                          </select>
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
+                            Property Size
+                          </label>
+                          <select
+                            value={propertySize}
+                            onChange={(e) => setPropertySize(e.target.value)}
+                            className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all text-gray-700"
+                          >
+                            <option>Studio</option>
+                            <option>1 Bedroom</option>
+                            <option>2 Bedrooms</option>
+                            <option>3 Bedrooms</option>
+                            <option>4+ Bedrooms</option>
+                            <option>Office / Commercial</option>
+                          </select>
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="grid sm:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-                          Name
-                        </label>
-                        <input
-                          type="text"
-                          className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                          placeholder="John Doe"
-                        />
+                      <div className="grid sm:grid-cols-2 gap-5">
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
+                            Name
+                          </label>
+                          <input
+                            type="text"
+                            name="name"
+                            required
+                            value={formData.name}
+                            onChange={handleFormChange}
+                            className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
+                            placeholder="John Doe"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
+                            Phone
+                          </label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            required
+                            value={formData.phone}
+                            onChange={handleFormChange}
+                            className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
+                            placeholder="(929) 555-0000"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-                          Phone
-                        </label>
-                        <input
-                          type="tel"
-                          className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                          placeholder="(555) 000-0000"
-                        />
-                      </div>
-                    </div>
 
-                    <div className="grid sm:grid-cols-2 gap-5">
+                      <div className="grid sm:grid-cols-2 gap-5">
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
+                            Email
+                          </label>
+                          <input
+                            type="email"
+                            name="email"
+                            required
+                            value={formData.email}
+                            onChange={handleFormChange}
+                            className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
+                            placeholder="john@example.com"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
+                            Target Date
+                          </label>
+                          <input
+                            type="date"
+                            name="date"
+                            value={formData.date}
+                            onChange={handleFormChange}
+                            className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all text-gray-700"
+                          />
+                        </div>
+                      </div>
+
                       <div>
                         <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-                          Email
+                          Additional Details
                         </label>
-                        <input
-                          type="email"
-                          className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400"
-                          placeholder="john@example.com"
-                        />
+                        <textarea
+                          rows={4}
+                          name="details"
+                          value={formData.details}
+                          onChange={handleFormChange}
+                          className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400 resize-none"
+                          placeholder="Any large furniture, stairs, or special requests?"
+                        ></textarea>
                       </div>
-                      <div>
-                        <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-                          Target Date
-                        </label>
-                        <input
-                          type="date"
-                          className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all text-gray-700"
-                        />
-                      </div>
-                    </div>
 
-                    <div>
-                      <label className="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-2">
-                        Additional Details
-                      </label>
-                      <textarea
-                        rows={4}
-                        className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:ring-2 focus:ring-[var(--color-tandia-red)] focus:border-transparent outline-none transition-all placeholder:text-gray-400 resize-none"
-                        placeholder="Any large furniture, stairs, or special requests?"
-                      ></textarea>
-                    </div>
+                      {formStatus === "error" && (
+                        <p className="text-sm text-red-500 text-center">
+                          Something went wrong. Please try again or call us directly.
+                        </p>
+                      )}
 
-                    <button className="w-full bg-[var(--color-tandia-red)] text-white py-4 rounded-xl font-bold uppercase tracking-wide hover:opacity-90 transition-opacity shadow-lg shadow-red-200">
-                      Request Official Quote
-                    </button>
-                    <p className="text-center text-xs text-gray-500 mt-4">
-                      This is a rough estimate. We typically respond with a firm
-                      quote within 15 minutes.
-                    </p>
-                  </form>
+                      <button
+                        type="submit"
+                        disabled={formStatus === "loading"}
+                        className="w-full bg-[var(--color-tandia-red)] text-white py-4 rounded-xl font-bold uppercase tracking-wide hover:opacity-90 transition-opacity shadow-lg shadow-red-200 disabled:opacity-60 disabled:cursor-not-allowed"
+                      >
+                        {formStatus === "loading" ? "Sending…" : "Request Official Quote"}
+                      </button>
+                      <p className="text-center text-xs text-gray-500 mt-4">
+                        This is a rough estimate. We typically respond with a firm
+                        quote within 15 minutes.
+                      </p>
+                    </form>
+                  )}
                 </div>
               </div>
             </div>
@@ -863,13 +941,13 @@ export default function Home() {
               <h4 className="font-bold font-display mb-6">Contact</h4>
               <ul className="space-y-4 text-sm text-gray-400">
                 <li className="flex items-center gap-3">
-                  <Phone size={16} /> (555) 123-4567
+                  <Phone size={16} /> (929) 655-8321
                 </li>
                 <li className="flex items-center gap-3">
-                  <Mail size={16} /> hello@tandia.com
+                  <Mail size={16} /> jamalthom3@gmail.com
                 </li>
                 <li className="flex items-center gap-3">
-                  <MapPin size={16} /> 100 Logistics Way, NY 10001
+                  <MapPin size={16} /> New York City, NY
                 </li>
               </ul>
             </div>

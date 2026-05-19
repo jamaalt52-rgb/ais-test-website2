@@ -9,7 +9,7 @@ const inter = Inter({
 
 const outfit = Outfit({
   subsets: ["latin"],
-  variable: "--font-display",
+  variable: "--font-outfit",
 });
 
 export const metadata: Metadata = {
@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en" className="scroll-smooth">
       <body
-        className={`${inter.variable} ${outfit.variable} font-sans antialiased bg-[#F5F2ED] text-[#111111]`}
+        className={`${inter.variable} ${outfit.variable} font-sans antialiased bg-[var(--color-tandia-beige)] text-[#111111]`}
         suppressHydrationWarning
       >
         {children}
