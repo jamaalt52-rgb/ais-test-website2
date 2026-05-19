@@ -1,0 +1,6 @@
+{
+  "name": "TANDIA Moving & Cleaning",
+  "description": "Premium, modern, mobile-responsive website for TANDIA moving and cleaning company.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

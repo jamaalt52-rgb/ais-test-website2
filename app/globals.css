@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --color-tandia-red: #E51B23;
+  --color-tandia-black: #111111;
+  --color-tandia-beige: #F9F8F6;
+  --color-tandia-gray: #E5E5E5;
+  --color-tandia-light-gray: #F9F9F9;
+  
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-tandia-beige);
+  color: var(--color-tandia-black);
+}
+
+.bg-tandia-red { background-color: var(--color-tandia-red); }
+.bg-tandia-black { background-color: var(--color-tandia-black); }
+.bg-tandia-beige { background-color: var(--color-tandia-beige); }
+.text-tandia-red { color: var(--color-tandia-red); }
+.border-tandia-red { border-color: var(--color-tandia-red); }
